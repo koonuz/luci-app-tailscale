@@ -871,7 +871,14 @@ function getStatus(p) {
 		if (status.cli_ok !== true) {
 			let prev = read_status_snapshot();
 			if (prev != null) {
-				let keep = status_snapshot_result(prev);
+				// CLI 不可用时沿用旧快照里的运行时数据，但二进制/配置等本地状态必须实时刷新，
+				// 否则安装或删除核心后界面会一直显示过期的 "Core missing"。
+				let merged = {};
+				for (let key, value in prev.status) merged[key] = value;
+				for (let k in ['binary_ok', 'tailscaled_ok', 'tailscale_cli_ok', 'version', 'enabled', 'disk_spaces', 'update_space'])
+					merged[k] = status[k];
+				let at = write_status_snapshot(merged);
+				let keep = status_snapshot_result({ at: at > 0 ? at : (int(clock()[0]) || 0), status: merged });
 				keep.pending_refresh = true;
 				return keep;
 			}
