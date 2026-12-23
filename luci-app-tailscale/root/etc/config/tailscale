@@ -52,7 +52,7 @@ config network 'network'
 
 config update 'update'
 	option channel 'custom'
-	option source_order 'gitlab github r2'
+	option source_order 'gitlab'
 	option arch 'auto'
 	option version 'latest'
 	option file 'auto'
